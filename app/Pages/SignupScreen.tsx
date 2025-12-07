@@ -1,7 +1,6 @@
-
 // ---------------------------------------------------------------------------
 // File: SignupScreen.tsx
-// Updated to include password visibility toggle
+// Updated with: email validation (only @gmail.com), redirect to Login on success
 
 import React, { useState, useEffect, useRef } from "react";
 import {
@@ -29,7 +28,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { LinearGradient } from "expo-linear-gradient";
 
 const screenHeight = Dimensions.get("window").height;
-const SHEET_HEIGHT_RATIO = 0.57; // sheet covers 60% of screen
+const SHEET_HEIGHT_RATIO = 0.57; // sheet covers ~57% of screen
 
 export default function SignupScreen() {
   const router = useRouter();
@@ -43,13 +42,15 @@ export default function SignupScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // NEW: password visibility toggle
+  // password visibility toggle
   const [showPassword, setShowPassword] = useState(false);
 
   // Animation for bottom sheet (slide in)
-  const slideAnim = useRef(new Animated.Value(screenHeight * SHEET_HEIGHT_RATIO)).current;
+  const slideAnim = useRef(
+    new Animated.Value(screenHeight * SHEET_HEIGHT_RATIO),
+  ).current;
 
-  // NEW: top translate animation that will move the entire screen up by keyboard height
+  // top translate animation that will move the entire screen up by keyboard height
   const topTranslate = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -90,21 +91,65 @@ export default function SignupScreen() {
     };
   }, [topTranslate]);
 
+  // helper: validate email and allow only @gmail.com
+  const validateEmail = (value: string) => {
+    const trimmed = value.trim().toLowerCase();
+
+    if (!trimmed) {
+      return "Please enter your email address.";
+    }
+
+    // basic email format check
+    const basicEmailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!basicEmailRegex.test(trimmed)) {
+      return "Please enter a valid email address.";
+    }
+
+    // only gmail allowed
+    if (!trimmed.endsWith("@gmail.com")) {
+      return "Only @gmail.com email addresses are allowed.";
+    }
+
+    return "";
+  };
+
   const handleSignup = async () => {
     Keyboard.dismiss();
-    
-    // Kept original validation check logic as requested, just cleaned up error message
-    if (!email || !name || !password) {
-      setError("Please enter a name and email, and use 'password' as the static password.");
+    setError("");
+
+    const trimmedName = name.trim();
+    const trimmedPassword = password.trim();
+
+    // validate name
+    if (!trimmedName) {
+      setError("Please enter your name.");
+      return;
+    }
+
+    // validate email
+    const emailValidationError = validateEmail(email);
+    if (emailValidationError) {
+      setError(emailValidationError);
+      return;
+    }
+
+    // validate password (customize as needed)
+    if (!trimmedPassword) {
+      setError("Please enter a password.");
       return;
     }
 
     setLoading(true);
-    setError("");
     try {
-      // FIX APPLIED: Corrected argument order to match useAuth hook signature: (email, password, name)
-      await signup(email, password, name); 
-      router.replace("/");
+      // signup(email, password, name) – based on your hook signature
+      await signup(email.trim(), trimmedPassword, trimmedName);
+
+      // redirect to Login after successful signup
+      // in handleSignup after await signup(...)
+      router.replace({
+        pathname: "/Pages/LoginScreen",
+        params: { email: email.trim() },
+      } as any);
     } catch (e: any) {
       console.error("Sign Up Failed:", e?.message);
       setError(e?.message || "Sign up failed. Try a different email.");
@@ -141,17 +186,34 @@ export default function SignupScreen() {
       />
 
       {/* Wrap entire screen in Animated.View that moves up when keyboard opens */}
-      <Animated.View style={{ flex: 1, transform: [{ translateY: topTranslate }] }}>
+      <Animated.View
+        style={{ flex: 1, transform: [{ translateY: topTranslate }] }}
+      >
         <SafeAreaView style={{ flex: 1 }}>
           {/* Top content (image/title) */}
           <View style={{ flex: 1 }}>
-            <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingTop: 40, paddingBottom: 16 }}>
+            <View
+              style={{
+                flex: 1,
+                alignItems: "center",
+                justifyContent: "center",
+                paddingTop: 40,
+                paddingBottom: 16,
+              }}
+            >
               <Image
                 source={splitExpensesImageSource}
                 style={{ width: 280, height: 200, borderRadius: 12 }}
                 resizeMode="contain"
               />
-              <Text style={{ fontSize: 34, fontWeight: "800", marginTop: 12, color: currentTheme.primary }}>
+              <Text
+                style={{
+                  fontSize: 34,
+                  fontWeight: "800",
+                  marginTop: 12,
+                  color: currentTheme.primary,
+                }}
+              >
                 Join-Us
               </Text>
             </View>
@@ -162,23 +224,51 @@ export default function SignupScreen() {
               keyboardVerticalOffset={keyboardVerticalOffset}
             >
               <Animated.View
-                style={[
-                  {
-                    height: screenHeight * SHEET_HEIGHT_RATIO,
-                    width: "100%",
-                    transform: [{ translateY: slideAnim }],
-                  },
-                ]}
+                style={{
+                  height: screenHeight * SHEET_HEIGHT_RATIO,
+                  width: "100%",
+                  transform: [{ translateY: slideAnim }],
+                }}
               >
                 {/* ScrollView so inputs can be scrolled into view when keyboard opens */}
-                <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
-                  <View style={[{ flex: 1, paddingHorizontal: 24, paddingTop: 20, paddingBottom: 28 }, glassSheetStyle]}>
-                    <Text style={{ fontSize: 20, fontWeight: "700", marginBottom: 16, textAlign: "center", color: currentTheme.text }}>
+                <ScrollView
+                  keyboardShouldPersistTaps="handled"
+                  contentContainerStyle={{ flexGrow: 1 }}
+                >
+                  <View
+                    style={[
+                      {
+                        flex: 1,
+                        paddingHorizontal: 24,
+                        paddingTop: 20,
+                        paddingBottom: 28,
+                      },
+                      glassSheetStyle,
+                    ]}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 20,
+                        fontWeight: "700",
+                        marginBottom: 16,
+                        textAlign: "center",
+                        color: currentTheme.text,
+                      }}
+                    >
                       Create Account
                     </Text>
 
                     {/* Name */}
-                    <Text style={{ fontSize: 13, fontWeight: "600", marginBottom: 6, color: currentTheme.text }}>Name</Text>
+                    <Text
+                      style={{
+                        fontSize: 13,
+                        fontWeight: "600",
+                        marginBottom: 6,
+                        color: currentTheme.text,
+                      }}
+                    >
+                      Name
+                    </Text>
                     <TextInput
                       style={{
                         width: "100%",
@@ -191,7 +281,7 @@ export default function SignupScreen() {
                         borderWidth: 1,
                         fontSize: 18,
                       }}
-                      placeholder="e.g., Jane"
+                      placeholder="Jane"
                       placeholderTextColor={currentTheme.subtleText}
                       autoCapitalize="words"
                       value={name}
@@ -203,7 +293,16 @@ export default function SignupScreen() {
                     />
 
                     {/* Email */}
-                    <Text style={{ fontSize: 13, fontWeight: "600", marginBottom: 6, color: currentTheme.text }}>Email</Text>
+                    <Text
+                      style={{
+                        fontSize: 13,
+                        fontWeight: "600",
+                        marginBottom: 6,
+                        color: currentTheme.text,
+                      }}
+                    >
+                      Email
+                    </Text>
                     <TextInput
                       style={{
                         width: "100%",
@@ -216,12 +315,13 @@ export default function SignupScreen() {
                         borderWidth: 1,
                         fontSize: 18,
                       }}
-                      placeholder="e.g., newuser@app.com"
+                      placeholder="newuser@gmail.com"
                       placeholderTextColor={currentTheme.subtleText}
                       keyboardType="email-address"
                       autoCapitalize="none"
                       value={email}
-                      onChangeText={setEmail}
+                      // prevent spaces in email
+                      onChangeText={(text) => setEmail(text.replace(/\s/g, ""))}
                       returnKeyType="next"
                       onSubmitEditing={() => {
                         Keyboard.dismiss();
@@ -229,12 +329,25 @@ export default function SignupScreen() {
                     />
 
                     {/* Password */}
-                    <Text style={{ fontSize: 13, fontWeight: "600", marginBottom: 6, color: currentTheme.text }}>
-                      Password (must be: password)
+                    <Text
+                      style={{
+                        fontSize: 13,
+                        fontWeight: "600",
+                        marginBottom: 6,
+                        color: currentTheme.text,
+                      }}
+                    >
+                      Password
                     </Text>
 
                     {/* Password field with toggle */}
-                    <View style={{ width: '100%', marginBottom: 12, position: 'relative' }}>
+                    <View
+                      style={{
+                        width: "100%",
+                        marginBottom: 12,
+                        position: "relative",
+                      }}
+                    >
                       <TextInput
                         style={{
                           width: "100%",
@@ -258,26 +371,41 @@ export default function SignupScreen() {
                       />
 
                       <TouchableOpacity
-                        onPress={() => setShowPassword(prev => !prev)}
+                        onPress={() => setShowPassword((prev) => !prev)}
                         activeOpacity={0.7}
                         style={{
-                          position: 'absolute',
+                          position: "absolute",
                           right: 12,
                           top: 5,
                           height: 36,
                           width: 36,
-                          alignItems: 'center',
-                          justifyContent: 'center',
+                          alignItems: "center",
+                          justifyContent: "center",
                         }}
-                        accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+                        accessibilityLabel={
+                          showPassword ? "Hide password" : "Show password"
+                        }
                       >
-                        <Ionicons name={showPassword ? 'eye' : 'eye-off'} size={20} color={currentTheme.subtleText} />
+                        <Ionicons
+                          name={showPassword ? "eye" : "eye-off"}
+                          size={20}
+                          color={currentTheme.subtleText}
+                        />
                       </TouchableOpacity>
                     </View>
 
                     {/* Error */}
                     {error ? (
-                      <Text style={{ color: "#ff4d4f", fontSize: 13, marginBottom: 12, textAlign: "center" }}>{error}</Text>
+                      <Text
+                        style={{
+                          color: "#ff4d4f",
+                          fontSize: 13,
+                          marginBottom: 12,
+                          textAlign: "center",
+                        }}
+                      >
+                        {error}
+                      </Text>
                     ) : null}
 
                     {/* Signup Button */}
@@ -296,17 +424,46 @@ export default function SignupScreen() {
                       }}
                     >
                       {loading ? (
-                        <ActivityIndicator color={currentTheme.screenBackground} />
+                        <ActivityIndicator
+                          color={currentTheme.screenBackground}
+                        />
                       ) : (
-                        <Text style={{ fontSize: 16, fontWeight: "700", color: currentTheme.screenBackground }}>Sign Up</Text>
+                        <Text
+                          style={{
+                            fontSize: 16,
+                            fontWeight: "700",
+                            color: currentTheme.screenBackground,
+                          }}
+                        >
+                          Sign Up
+                        </Text>
                       )}
                     </TouchableOpacity>
 
                     {/* Footer links */}
-                    <View style={{ flexDirection: "row", marginTop: 8, justifyContent: "center" }}>
-                      <Text style={{ color: currentTheme.subtleText }}>Already have an account? </Text>
-                      <TouchableOpacity onPress={() => router.push("/Pages/LoginScreen" as any)} activeOpacity={0.7}>
-                        <Text style={{ fontWeight: "700", marginLeft: 6, color: currentTheme.primary }}>Login</Text>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        marginTop: 8,
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text style={{ color: currentTheme.subtleText }}>
+                        Already have an account?{" "}
+                      </Text>
+                      <TouchableOpacity
+                        onPress={() => router.push("/Pages/LoginScreen" as any)}
+                        activeOpacity={0.7}
+                      >
+                        <Text
+                          style={{
+                            fontWeight: "700",
+                            marginLeft: 6,
+                            color: currentTheme.primary,
+                          }}
+                        >
+                          Login
+                        </Text>
                       </TouchableOpacity>
                     </View>
 
@@ -322,7 +479,11 @@ export default function SignupScreen() {
                         backgroundColor: currentTheme.background,
                       }}
                     >
-                      <Ionicons name="close" size={22} color={currentTheme.subtleText} />
+                      <Ionicons
+                        name="close"
+                        size={22}
+                        color={currentTheme.subtleText}
+                      />
                     </TouchableOpacity>
                   </View>
                 </ScrollView>

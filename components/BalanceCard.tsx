@@ -86,6 +86,7 @@ function SpendGoalCard({
   const statusColor = isOverLimit ? currentTheme.danger : currentTheme.text;
 
   return (
+    
     <View className="relative mr-3 w-40 rounded-xl p-3" style={cardStyle}>
       <Text
         className="text-lg font-semibold"
@@ -313,7 +314,7 @@ export default function BalanceCard({
             No data yet. Add your first expense!
           </Text>
         ) : (
-          <Pressable onPress={handleActivityPress}>
+
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -333,7 +334,6 @@ export default function BalanceCard({
                 />
               ))}
             </ScrollView>
-          </Pressable>
         )}
       </View>
     </View>
