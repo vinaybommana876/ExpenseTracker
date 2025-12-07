@@ -272,7 +272,24 @@ export default function BalanceCard({
           </Text>
 
           {groupId && (
-            <Pressable onPress={handleActivityPress}>
+            <Pressable
+              onPress={handleActivityPress}
+              style={{
+                alignSelf: "flex-start",
+                paddingVertical: 6,
+                paddingHorizontal: 14,
+                borderRadius: 999,
+
+                // Glass background (same as Save button)
+                backgroundColor: isDark
+                  ? `${currentTheme.glassCard.baseBg}1A`
+                  : `${currentTheme.glassCard.baseBg}CC`,
+                borderColor: isDark
+                  ? `${currentTheme.glassCard.baseBg}2F`
+                  : `${currentTheme.glassCard.baseBg}99`,
+                borderWidth: 1,
+              }}
+            >
               <Text
                 className="text-xs"
                 style={{ color: currentTheme.subtleText ?? "#aaa" }}
@@ -296,25 +313,27 @@ export default function BalanceCard({
             No data yet. Add your first expense!
           </Text>
         ) : (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            directionalLockEnabled
-            className="flex-row"
-            contentContainerStyle={{
-              flexDirection: "row",
-              paddingRight: 0,
-            }}
-          >
-            {spendGoals.map((goal, index) => (
-              <SpendGoalCard
-                key={index}
-                data={goal}
-                currentTheme={currentTheme}
-                isDark={isDark}
-              />
-            ))}
-          </ScrollView>
+          <Pressable onPress={handleActivityPress}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              directionalLockEnabled
+              className="flex-row"
+              contentContainerStyle={{
+                flexDirection: "row",
+                paddingRight: 0,
+              }}
+            >
+              {spendGoals.map((goal, index) => (
+                <SpendGoalCard
+                  key={index}
+                  data={goal}
+                  currentTheme={currentTheme}
+                  isDark={isDark}
+                />
+              ))}
+            </ScrollView>
+          </Pressable>
         )}
       </View>
     </View>

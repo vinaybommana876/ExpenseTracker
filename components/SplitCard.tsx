@@ -175,13 +175,16 @@ export default function SplitCard({
       return;
     }
     // navigate to add page
-    router.push("/addGroup" as any);
+    // router.push("/addGroup" as any);
+    router.push("/Pages/ComingSoonScreen" as any);
   };
 
   const handleGroupPress = (groupId: string) => {
     // navigate to /groups/<groupID>
     // if you prefer query param: router.push(`/groups?groupId=${groupId}`)
-    router.push(`/groups/${groupId}` as any);
+    
+    // router.push(`/groups/${groupId}` as any);
+     router.push("/Pages/ComingSoonScreen" as any);
   };
 
   return (

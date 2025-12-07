@@ -74,29 +74,34 @@ const HomeHeader: React.FC<HomeHeaderProps> = ({
     <View className="flex-row items-center justify-between px-6 pb-4 pt-16">
       {/* Left */}
       <View className="flex-row items-center">
-        <View
-          className="mr-3 items-center justify-center rounded-full"
-          style={{ width: 52, height: 52 }}
+        <Pressable
+          onPress={() => isLoggedIn && onProfilePress?.()}
+          style={{ borderRadius: 999 }}
         >
-          {user?.photo ? (
-            <Image
-              source={{ uri: user.photo }}
-              className="h-12 w-12 rounded-full"
-              style={{ width: 48, height: 48, borderRadius: 999 }}
-            />
-          ) : (
-            <View
-              className="h-12 w-12 items-center justify-center rounded-full"
-              style={{
-                backgroundColor: currentTheme.buttonBackground ?? "#E6E6E6",
-              }}
-            >
-              <Text className="text-base font-bold" style={{ color: "#fff" }}>
-                {initials}
-              </Text>
-            </View>
-          )}
-        </View>
+          <View
+            className="mr-3 items-center justify-center rounded-full"
+            style={{ width: 52, height: 52 }}
+          >
+            {user?.photo ? (
+              <Image
+                source={{ uri: user.photo }}
+                className="h-12 w-12 rounded-full"
+                style={{ width: 48, height: 48, borderRadius: 999 }}
+              />
+            ) : (
+              <View
+                className="h-12 w-12 items-center justify-center rounded-full"
+                style={{
+                  backgroundColor: currentTheme.buttonBackground ?? "#E6E6E6",
+                }}
+              >
+                <Text className="text-base font-bold" style={{ color: "#fff" }}>
+                  {initials}
+                </Text>
+              </View>
+            )}
+          </View>
+        </Pressable>
 
         <Pressable
           onPress={() => isLoggedIn && onProfilePress?.()}
@@ -243,7 +248,7 @@ export default function Home() {
           user={profile}
           onLoginPress={() => router.push("/Pages/LoginScreen" as any)}
           onProfilePress={() => router.push("/Pages/ProfileScreen" as any)}
-          onNotificationPress={() => router.push("/Pages/Notifications" as any)}
+          onNotificationPress={() => router.push("/Pages/ComingSoonScreen" as any)}
           onLogoutPress={handleLogout}
           showTopToggle={false}
         />

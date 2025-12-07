@@ -18,7 +18,7 @@ import { useTheme } from "../../theme/ThemeProvider";
 import { Colors } from "../../theme/colors";
 import { useAuth } from "../../hooks/useAuth";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { CustomProfileScreenHeader } from "../../components/CustomProfileScreenHeader";
+import { CustomHeader } from "../../components/CustomHeader";
 import { useRouter } from "expo-router";
 
 type ThemeType = typeof Colors.light;
@@ -76,8 +76,10 @@ export default function ProfileScreen() {
 
   // Unified navigation helpers
   const goSettings = () => router.push("/Pages/SettingsScreen" as any);
-  const goPrivacyPolicy = () => router.push("/privacy-policy" as any);
-  const goTerms = () => router.push("/terms" as any);
+  // const goPrivacyPolicy = () => router.push("/privacy-policy" as any);
+  // const goTerms = () => router.push("/terms" as any);
+    const goPrivacyPolicy = () => router.push("/Pages/ComingSoonScreen" as any);
+  const goTerms = () => router.push("/Pages/ComingSoonScreen" as any);
 
   const handleLogout = () => {
     Alert.alert("Logout", "Are you sure you want to log out?", [
@@ -135,18 +137,22 @@ export default function ProfileScreen() {
       <ScrollView
         contentContainerStyle={{
           flexGrow: 1,
-          paddingTop: 60,
           paddingBottom: 100,
         }}
       >
         {/* Header: Title and Back Button */}
-        <CustomProfileScreenHeader
+
+        <CustomHeader
           currentTheme={currentTheme}
           router={router}
+          title="Profile"
+          showBackButton
+          rightIconName="person"
+          onRightPress={() => console.log("More Options Pressed")}
         />
 
         {/* Avatar & Details */}
-        <View style={{ alignItems: "center", marginBottom: 40 }}>
+        <View style={{ alignItems: "center", marginBottom: 40, paddingTop: 40 }}>
           {/* Circle initial avatar with border */}
           <View
             style={{
